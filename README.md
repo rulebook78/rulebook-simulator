@@ -4,14 +4,13 @@ Run cases for Stellar SEP-57 compliance modules before choosing a policy for you
 
 ## Quick start
 
-Install Rust 1.91 or newer and clone both [Rulebook repositories](https://github.com/rulebook78) as siblings. Build the host and the four module artifacts from the same version of `rulebook-modules`.
+Install Rust 1.91 or newer and Stellar CLI 27.1.0. Clone both [Rulebook repositories](https://github.com/rulebook78) as siblings. Build the host and the four module artifacts from the same version of `rulebook-modules`.
 
 ```sh
 rustup target add wasm32v1-none
 cd rulebook-modules
 cargo build --locked -p rulebook-host
-cargo build --locked --release --target wasm32v1-none \
-  -p rulebook-max-holders -p rulebook-max-balance -p rulebook-lockup -p rulebook-country-filter
+stellar contract build --locked
 cd ../rulebook-simulator
 cargo run --locked -- simulate scenarios/fund.yaml \
   --host ../rulebook-modules/target/debug/rulebook-host \
