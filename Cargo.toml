@@ -1,0 +1,18 @@
+[package]
+name = "rulebook-simulator"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+license = "Apache-2.0"
+description = "Run Rulebook SEP-57 scenarios against compiled Soroban compliance modules"
+repository = "https://github.com/rulebook78/rulebook-simulator"
+
+[[bin]]
+name = "rulebook"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
