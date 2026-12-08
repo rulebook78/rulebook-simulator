@@ -3,6 +3,8 @@
 [![CI](https://github.com/rulebook78/rulebook-simulator/actions/workflows/ci.yml/badge.svg)](https://github.com/rulebook78/rulebook-simulator/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
+**Documentation:** <https://joseph-6.gitbook.io/rulebook-documentation/>
+
 Test the transfer rules of a Stellar SEP-57 permissioned token before you deploy them. Write investors
 and operations in YAML; the simulator runs them against the compiled
 [Rulebook compliance modules](https://github.com/rulebook78/rulebook-modules) and reports, step by step,
