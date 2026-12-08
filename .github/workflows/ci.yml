@@ -20,3 +20,51 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
       - run: cargo build --locked --release
+
+  # Runs every example scenario against the compiled modules and the host from
+  # rulebook-modules, so the scenarios and the report format stay in step.
+  scenarios:
+    runs-on: ubuntu-latest
+    env:
+      MODULES_REF: main
+      STELLAR_CLI_VERSION: '27.1.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rulebook-simulator
+      - uses: actions/checkout@v4
+        with:
+          repository: rulebook78/rulebook-modules
+          ref: ${{ env.MODULES_REF }}
+          path: rulebook-modules
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add wasm32v1-none
+      - name: Install Stellar CLI
+        run: |
+          set -euo pipefail
+          release="stellar-cli-${STELLAR_CLI_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir -p "$RUNNER_TEMP/stellar-cli"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/stellar/stellar-cli/releases/download/v${STELLAR_CLI_VERSION}/${release}" \
+            | tar -xz -C "$RUNNER_TEMP/stellar-cli"
+          stellar_bin=$(find "$RUNNER_TEMP/stellar-cli" -type f -name stellar -print -quit)
+          install -m 755 "$stellar_bin" "$HOME/.cargo/bin/stellar"
+          stellar --version
+      - name: Build the modules and the host
+        working-directory: rulebook-modules
+        run: |
+          stellar contract build --locked --optimize=false
+          cargo build --locked -p rulebook-host
+      - name: Run the example scenarios
+        working-directory: rulebook-simulator
+        env:
+          RULEBOOK_HOST: ${{ github.workspace }}/rulebook-modules/target/debug/rulebook-host
+          RULEBOOK_WASM_DIR: ${{ github.workspace }}/rulebook-modules/target/wasm32v1-none/release
+        run: |
+          set -o pipefail
+          cargo run --locked -- simulate scenarios/*.yaml | tee "$GITHUB_STEP_SUMMARY"
+          cargo run --locked -- simulate scenarios/fund.yaml --format json > report.json
+          jq -e '.[0].passed and (.[0].steps | length == 10) and .[0].balances == {anna:"0",ben:"800",chloe:"99",dan:"0"}' report.json
